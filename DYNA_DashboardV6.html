@@ -1259,6 +1259,15 @@ body{
 <div class="toast" id="toast"></div>
 
 <script>
+// ── SÉCURITÉ : échappement HTML pour tout contenu non fiable injecté via innerHTML ──
+// (champs d'événements et de règles renvoyés par le backend — peuvent contenir des
+//  caractères spéciaux ; évite toute injection HTML/JS dans le dashboard admin).
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 // ── CONSTANTS ─────────────────────────────────────────────────
 // Labels & colors for categories / actions / sites
 
@@ -1371,7 +1380,7 @@ function openModal(ev) {
     } else if (ev.coaching_issues) {
       issues = ev.coaching_issues.split('|').map(i =>
         `<div style="display:flex;gap:6px;padding:3px 0;font-size:12px;color:var(--text-mid);">
-          <span style="color:#F5A524;">⚠</span>${i.trim()}
+          <span style="color:#F5A524;">⚠</span>${escapeHtml(i.trim())}
         </div>`).join('');
     } else {
       issues = '<div style="font-size:12px;color:var(--text-dim);">Aucun problème détecté</div>';
@@ -2365,7 +2374,7 @@ function renderRuleCards() {
         <span style="font-size:12px;color:var(--text-dim);">${kws.length} mot(s)-clé(s)</span>
       </div>
       <div class="rule-tags">
-        ${shown.map(k=>`<span class="rule-tag">${k}</span>`).join('')}
+        ${shown.map(k=>`<span class="rule-tag">${escapeHtml(k)}</span>`).join('')}
         ${more > 0 ? `<span class="rule-tag-more">+${more}</span>` : ''}
       </div>
       <div style="display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;">
@@ -2403,7 +2412,7 @@ function openRuleModal(id) {
     <div class="msec">
       <div class="mlbl">Mots-clés</div>
       <div id="me-kw-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        ${kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${k}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('')}
+        ${kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${escapeHtml(k)}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('')}
       </div>
       <div style="display:flex;gap:8px;">
         <input id="me-kw-input" type="text" placeholder="Nouveau mot-clé" class="mbox" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();addKeyword();}">
@@ -2450,7 +2459,7 @@ function removeKeyword(index) {
   const kws = JSON.parse(listEl.dataset.kws || '[]');
   kws.splice(index, 1);
   listEl.dataset.kws = JSON.stringify(kws);
-  listEl.innerHTML = kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${k}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('');
+  listEl.innerHTML = kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${escapeHtml(k)}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('');
 }
 
 function addKeyword() {
@@ -2461,7 +2470,7 @@ function addKeyword() {
   const kws = JSON.parse(listEl.dataset.kws || '[]');
   if (!kws.includes(val)) kws.push(val);
   listEl.dataset.kws = JSON.stringify(kws);
-  listEl.innerHTML = kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${k}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('');
+  listEl.innerHTML = kws.map((k,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:3px 9px;font-size:12px;">${escapeHtml(k)}<button onclick="removeKeyword(${i})" style="background:none;border:none;color:var(--text-dim);cursor:pointer;padding:0;font-size:13px;line-height:1;">✕</button></span>`).join('');
   input.value = '';
 }
 
